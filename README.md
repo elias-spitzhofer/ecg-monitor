@@ -2,8 +2,6 @@
 
 A personal project to build my own ECG (electrocardiogram) device — from the hardware circuit to the software that analyses the signal.
 
-![ECG setup: ESP32, AD8232, electrodes and multimeter](images/setup.jpg)
-
 <!-- Write 2–3 sentences here in your own words: why you started this project and what you want to learn. -->
 
 ## First result
