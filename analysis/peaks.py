@@ -13,6 +13,15 @@ def detect_r_peaks(signal, sample_rate):
                     peaks.append(n)
     return np.array(peaks)
 
+def heart_rate(peaks, sample_rate):
+    rr = np.diff(peaks) / sample_rate
+
+    total = 0
+    for i in range(len(rr)):
+        total += rr[i]
+    mean_rr = total / len(rr)
+    return 60 / mean_rr
+
 if __name__ == "__main__":
     from load_data import load_recording
     from filters import moving_average, remove_baseline
@@ -21,6 +30,7 @@ if __name__ == "__main__":
     clean = remove_baseline(moving_average(values, 5), 250)
     peaks = detect_r_peaks(clean, 250)
     print("Number of R-peaks:", len(peaks))
+    print("Heart rate:", round(heart_rate(peaks, 250), 1), "bpm")
 
     time = np.arange(len(clean)) / 250
     plt.figure(figsize = (12,4))
