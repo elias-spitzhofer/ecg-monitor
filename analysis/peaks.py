@@ -1,7 +1,8 @@
 import numpy as np
+import matplotlib.pyplot as plt
 
 def detect_r_peaks(signal, sample_rate):
-    threshold = 0.6 * np.max(signal)
+    threshold = 0.5 * np.max(signal)
     refractory = int(0.25 * sample_rate)
     peaks = []
 
@@ -20,3 +21,13 @@ if __name__ == "__main__":
     clean = remove_baseline(moving_average(values, 5), 250)
     peaks = detect_r_peaks(clean, 250)
     print("Number of R-peaks:", len(peaks))
+
+    time = np.arange(len(clean)) / 250
+    plt.figure(figsize = (12,4))
+    plt.plot(time, clean, label = "filtered")
+    plt.scatter(time[peaks], clean[peaks], color = "red", label = "R-peaks")
+    plt.xlabel("Time (s)")
+    plt.ylabel("ADC value")
+    plt.title("Detected R-peaks")
+    plt.legend()
+    plt.show()
