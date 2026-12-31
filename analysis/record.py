@@ -4,7 +4,7 @@ import serial
 PORT = "/dev/cu.usbserial-0001"
 BAUDRATE = 115200
 DURATION_S = 30
-OUTPUT_FILE = "data/ecg_recording_02.csv"
+OUTPUT_FILE = "data/ecg_recording_03.csv"
 
 def record(port, baudrate, duration_s, output_file):
     count = 0

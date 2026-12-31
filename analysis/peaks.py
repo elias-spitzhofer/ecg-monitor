@@ -26,7 +26,7 @@ if __name__ == "__main__":
     from load_data import load_recording
     from filters import moving_average, remove_baseline
 
-    values = load_recording("data/ecg_recording_01.csv")
+    values = load_recording("data/ecg_recording_03.csv")
     clean = remove_baseline(moving_average(values, 5), 250)
     peaks = detect_r_peaks(clean, 250)
     print("Number of R-peaks:", len(peaks))
