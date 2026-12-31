@@ -8,13 +8,6 @@ Building my own ECG device, from the circuit to signal analysis. An **ESP32** an
   <sub>Filtered ECG with automatically detected R-peaks (red). P wave, QRS complex and T wave are visible in every beat.</sub>
 </p>
 
-<!-- HARDWARE PHOTO: replace the file name below with your photo of the wired setup -->
-<p align="center">
-  <img src="images/HARDWARE_PHOTO.jpg" alt="Hardware setup: ESP32 and AD8232" width="600">
-  <br>
-  <sub>The hardware: ESP32 DevKit and AD8232 front end, connected with jumper wires.</sub>
-</p>
-
 > ⚠️ **Not a medical device.** This is a learning project. It must not be used for diagnosis. Measurements are only taken with the laptop running on battery, with nothing connected to mains power. Do not use it on people with pacemakers or other implants.
 
 ---
