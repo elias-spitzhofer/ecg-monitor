@@ -2,7 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 def detect_r_peaks(signal, sample_rate):
-    threshold = 0.6 * np.max(signal)
+    threshold = 0.5 * np.max(signal)
     refractory = int(0.25 * sample_rate)
     peaks = []
 
@@ -23,9 +23,23 @@ def heart_rate(peaks, sample_rate):
     mean_rr = total / len(rr)
     return 60 / mean_rr
 
-def clean_rr(rr):
+def valid_rr_mask(rr):
     median = np.median(rr)
-    return rr[np.abs(rr - median) < 0.2 * median]
+    return np.abs(rr - median) < 0.2 * median
+
+def clean_rr(rr):
+    return rr[valid_rr_mask(rr)]
+
+def false_peaks(peaks, sample_rate):
+    rr = np.diff(peaks) / sample_rate * 1000
+    median = np.median(rr)
+    result = []
+    for i in range(len(rr) - 1):
+        too_short = rr[i] < 0.8 * median
+        sum_is_normal = abs(rr[i] + rr[i + 1] - median) < 0.2 * median
+        if too_short and sum_is_normal:
+            result.append(peaks[i + 1])
+    return np.array(result, dtype = int)
 
 def hrv(peaks, sample_rate):
     rr = np.diff(peaks) / sample_rate * 1000
@@ -40,24 +54,40 @@ if __name__ == "__main__":
     from filters import moving_average, remove_baseline
 
     values = load_recording("data/ecg_recording_01.csv")
+    values = values[3 * 250:] # skip the first 3s (AD8232 settling)
     clean = remove_baseline(moving_average(values, 5), 250)
-    peaks = detect_r_peaks(clean, 250)
-    print("Number of R-peaks:", len(peaks))
-    print("Heart rate:", round(heart_rate(peaks, 250), 1), "bpm")
 
+    # --- detection ---
+    peaks_all = detect_r_peaks(clean, 250)       # all detected peaks (for the plot)
+    wrong = false_peaks(peaks_all, 250)          # false peaks
+    peaks = np.setdiff1d(peaks_all, wrong)       # cleaned peaks (for the calculations)
+
+    # --- results ---
+    print("Number of R-peaks:", len(peaks), "(removed", len(wrong), "false)")
+    print("Heart rate:", round(heart_rate(peaks, 250), 1), "bpm")
     sdnn, rmssd = hrv(peaks, 250)
     print("SDNN:", round(sdnn, 1), "ms")
     print("RMSSD:", round(rmssd, 1), "ms")
 
-    rr = np.diff(peaks) / 250 * 1000
-    print("RR intervals:", len(rr), "→ after cleaning:", len(clean_rr(rr)))
-
+    # --- plot (shows everything that was detected) ---
     time = np.arange(len(clean)) / 250
-    plt.figure(figsize = (12,4))
+    plt.figure(figsize = (12, 4))
     plt.plot(time, clean, label = "filtered")
-    plt.scatter(time[peaks], clean[peaks], color = "red", label = "R-peaks")
+    plt.scatter(time[peaks_all], clean[peaks_all], color = "red", label = "R-peaks")
+    plt.scatter(time[wrong], clean[wrong], color = "limegreen", zorder = 3, label = "false R-peak")
+
+    rr_all = np.diff(peaks_all) / 250 * 1000
+    valid = valid_rr_mask(rr_all)
+    first = True
+    for i in range(len(rr_all)):
+        if not valid[i]:
+            plt.axvspan(time[peaks_all[i]], time[peaks_all[i + 1]], color = "gold", alpha = 0.3,
+                        label = "rejected RR" if first else None)
+            first = False
+
     plt.xlabel("Time (s)")
     plt.ylabel("ADC value")
-    plt.title("Detected R-peaks")
-    plt.legend()
+    plt.title("R-peak detection with artifact rejection")
+    plt.ylim(-700, 1300)
+    plt.legend(loc = "lower left")
     plt.show()
